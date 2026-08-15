@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Generating — {{ app_name }}{% endblock %}
+{% block content %}
+<h1>Generating speech…</h1>
+
+<div class="card">
+  <p>Your generation job <code>{{ job_id }}</code> has been submitted.</p>
+  <div class="grid-3">
+    <div class="card stat">
+      <div class="value" id="jobState">queued</div>
+      <div>Status</div>
+    </div>
+    <div class="card stat">
+      <div class="value" id="jobElapsed">0s</div>
+      <div>Elapsed</div>
+    </div>
+    <div class="card stat">
+      <div class="value" id="jobPosition">—</div>
+      <div>Queue position</div>
+    </div>
+  </div>
+  <div id="jobError" class="error" style="display: none;"></div>
+  <p class="token-help">
+    VoxCPM2 runs one generation at a time. On CPU a request can take several
+    minutes; on GPU it is usually seconds. This page updates automatically —
+    you can safely leave it open.
+  </p>
+  <p><a class="btn" href="/tts">Back to TTS</a> <a class="btn" href="/generations">History</a></p>
+</div>
+
+<script>
+  window.JOB_ID = '{{ job_id }}';
+</script>
+<script src="/static/js/tts_job.js"></script>
+{% endblock %}

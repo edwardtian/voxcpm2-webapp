@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{{ app_name }}{% endblock %}</title>
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+  <header class="navbar">
+    <div class="container">
+      <a class="brand" href="/">🎙️ {{ app_name }}</a>
+      <nav>
+        {% if request.session.get('user_id') %}
+          <a href="/">Dashboard</a>
+          <a href="/tts">TTS</a>
+          <a href="/voices">Voices</a>
+          <a href="/generations">History</a>
+          {% if user and user.role == 'admin' %}
+            <a href="/users">Users</a>
+          {% endif %}
+          <a href="/settings">Settings</a>
+          <form method="post" action="/logout" class="inline-form">
+            <button class="btn btn-small" type="submit">Logout</button>
+          </form>
+        {% else %}
+          <a href="/login">Login</a>
+          {% if allow_registration %}
+            <a href="/register">Register</a>
+          {% endif %}
+        {% endif %}
+      </nav>
+    </div>
+  </header>
+  <main class="container">
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

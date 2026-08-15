@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>{% if is_admin %}All voices{% else %}Your voices{% endif %}</h1>
+<p><a class="btn btn-primary" href="/voices/new">Clone new voice</a></p>
+
+<form method="get" action="/voices" class="card">
+  <div class="grid-3">
+    {% if is_admin %}
+    <div class="form-group">
+      <label for="user_id">User</label>
+      <select id="user_id" name="user_id">
+        <option value="">All users</option>
+        {% for u in users %}
+          <option value="{{ u.id }}" {% if filters.user_id == u.id|string %}selected{% endif %}>{{ u.email }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    {% endif %}
+    <div class="form-group">
+      <label for="date_from">From</label>
+      <input type="date" id="date_from" name="date_from" value="{{ filters.date_from }}">
+    </div>
+    <div class="form-group">
+      <label for="date_to">To</label>
+      <input type="date" id="date_to" name="date_to" value="{{ filters.date_to }}">
+    </div>
+    <div class="form-group">
+      <label for="q">Keyword</label>
+      <input type="text" id="q" name="q" value="{{ filters.q }}" placeholder="Search name / transcript">
+    </div>
+  </div>
+  <button type="submit" class="btn btn-primary">Filter</button>
+  <a class="btn" href="/voices">Clear</a>
+</form>
+
+{% if voices %}
+  {% for voice in voices %}
+    <div class="card">
+      <h3>{{ voice.name }}</h3>
+      {% if is_admin %}
+        <p class="token-help">User: {{ user_map.get(voice.user_id, voice.user_id) }}</p>
+      {% endif %}
+      {% if voice.description %}<p>{{ voice.description }}</p>{% endif %}
+      {% if voice.transcript %}<p><strong>Transcript:</strong> {{ voice.transcript }}</p>{% endif %}
+      <p class="token-help">
+        Sample rate: {{ voice.sample_rate or 'unknown' }} Hz |
+        Duration: {{ '%.1f'|format((voice.duration_ms or 0)/1000) }}s |
+        {{ voice.created_at.strftime('%Y-%m-%d %H:%M') }}
+      </p>
+      <audio controls src="/voices/{{ voice.id }}/audio"></audio>
+      <div style="margin-top: 0.5rem;">
+        <a class="btn btn-small" href="/tts?voice_id={{ voice.id }}">Use in TTS</a>
+        <form method="post" action="/voices/{{ voice.id }}/delete" class="inline-form" onsubmit="return confirm('Delete this voice?');">
+          <button type="submit" class="btn btn-danger btn-small">Delete</button>
+        </form>
+      </div>
+    </div>
+  {% endfor %}
+{% else %}
+  <div class="card">No voices found.</div>
+{% endif %}
+{% endblock %}

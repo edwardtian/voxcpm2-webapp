@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+*.pyc
+*.egg-info/
+.env
+*.db
+uploads/
+models/
+.cache/
+cache/
+.pytest_cache/
+.podman/

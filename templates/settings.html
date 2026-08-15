@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Settings</h1>
+
+{% if error %}<div class="error">{{ error }}</div>{% endif %}
+{% if message %}<div class="success">{{ message }}</div>{% endif %}
+
+<div class="card">
+  <h2>API keys</h2>
+  {% if new_key %}
+    <div class="card" style="border-color: var(--success);">
+      <p><strong>New API key created. Copy it now — it will not be shown again:</strong></p>
+      <pre style="background:#f1f3f5;padding:0.75rem;border-radius:0.375rem;overflow:auto;">{{ new_key }}</pre>
+    </div>
+  {% endif %}
+  <form method="post" action="/settings/api-keys">
+    <div class="form-group">
+      <label for="name">Key name</label>
+      <input type="text" id="name" name="name" value="default">
+    </div>
+    <button type="submit" class="btn btn-primary">Create API key</button>
+  </form>
+  {% if keys %}
+    <table>
+      <tr><th>Name</th><th>Prefix</th><th>Last used</th><th>Created</th><th></th></tr>
+      {% for key in keys %}
+        <tr>
+          <td>{{ key.name or 'default' }}</td>
+          <td><code>{{ key.prefix }}…</code></td>
+          <td>{{ key.last_used_at.strftime('%Y-%m-%d %H:%M') if key.last_used_at else 'never' }}</td>
+          <td>{{ key.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+          <td>
+            <form method="post" action="/settings/api-keys/{{ key.id }}/revoke" class="inline-form">
+              <button type="submit" class="btn btn-danger btn-small">Revoke</button>
+            </form>
+          </td>
+        </tr>
+      {% endfor %}
+    </table>
+  {% else %}
+    <p class="token-help">No API keys yet.</p>
+  {% endif %}
+</div>
+
+<div class="card">
+  <h2>Change password</h2>
+  <form method="post" action="/settings/password">
+    <div class="form-group">
+      <label for="current_password">Current password</label>
+      <input type="password" id="current_password" name="current_password" required>
+    </div>
+    <div class="form-group">
+      <label for="new_password">New password</label>
+      <input type="password" id="new_password" name="new_password" required>
+    </div>
+    <button type="submit" class="btn btn-primary">Update password</button>
+  </form>
+</div>
+{% endblock %}

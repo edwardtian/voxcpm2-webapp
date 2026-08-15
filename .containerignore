@@ -1,0 +1,12 @@
+models/
+uploads/
+data/
+cache/
+.venv/
+.cache/
+voxcpm_repo/.git/
+*.db
+*.bak
+.egg-info/
+.pytest_cache/
+__pycache__/

@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Users</h1>
+
+{% if error %}<div class="error">{{ error }}</div>{% endif %}
+
+<div class="card">
+  <h2>Create user</h2>
+  <form method="post" action="/users">
+    <div class="grid-3">
+      <div class="form-group">
+        <label for="email">Email</label>
+        <input type="email" id="email" name="email" required>
+      </div>
+      <div class="form-group">
+        <label for="password">Password</label>
+        <input type="password" id="password" name="password" required>
+      </div>
+      <div class="form-group">
+        <label for="role">Role</label>
+        <select id="role" name="role">
+          <option value="user">user</option>
+          <option value="admin">admin</option>
+        </select>
+      </div>
+    </div>
+    <button type="submit" class="btn btn-primary">Create user</button>
+  </form>
+</div>
+
+<div class="card">
+  <h2>Registration</h2>
+  <p>Self-registration is currently <strong>{{ 'enabled' if registration_enabled else 'disabled' }}</strong>.</p>
+  <form method="post" action="/users/registration" class="inline-form">
+    <button type="submit" class="btn">{{ 'Disable' if registration_enabled else 'Enable' }} self-registration</button>
+  </form>
+</div>
+
+<table class="card">
+  <tr>
+    <th>Email</th><th>Role</th><th>Status</th><th>Created</th><th></th>
+  </tr>
+  {% for user in users %}
+    <tr>
+      <td>{{ user.email }}</td>
+      <td>{{ user.role }}</td>
+      <td>{{ 'active' if user.is_active else 'inactive' }}</td>
+      <td>{{ user.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+      <td>
+        <form method="post" action="/users/{{ user.id }}/toggle" class="inline-form">
+          <button type="submit" class="btn btn-small">{{ 'Deactivate' if user.is_active else 'Activate' }}</button>
+        </form>
+        <form method="post" action="/users/{{ user.id }}/delete" class="inline-form" onsubmit="return confirm('Delete this user?');">
+          <button type="submit" class="btn btn-danger btn-small">Delete</button>
+        </form>
+      </td>
+    </tr>
+  {% endfor %}
+</table>
+{% endblock %}

@@ -1,0 +1,6 @@
+# Web application runtime dependencies (see pyproject.toml for extras).
+# Install with:  pip install -e ".[dev]"
+#
+# For real inference additionally install:
+#   pip install -e ".[dev,inference]"
+# (voxcpm brings torch, torchaudio, torchcodec, funasr and friends)

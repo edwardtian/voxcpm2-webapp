@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Generation history</h1>
+
+<form method="get" action="/generations" class="card">
+  <div class="grid-3">
+    {% if is_admin %}
+    <div class="form-group">
+      <label for="user_id">User</label>
+      <select id="user_id" name="user_id">
+        <option value="">All users</option>
+        {% for u in users %}
+          <option value="{{ u.id }}" {% if filters.user_id == u.id|string %}selected{% endif %}>{{ u.email }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    {% endif %}
+    <div class="form-group">
+      <label for="date_from">From</label>
+      <input type="date" id="date_from" name="date_from" value="{{ filters.date_from }}">
+    </div>
+    <div class="form-group">
+      <label for="date_to">To</label>
+      <input type="date" id="date_to" name="date_to" value="{{ filters.date_to }}">
+    </div>
+    <div class="form-group">
+      <label for="q">Keyword</label>
+      <input type="text" id="q" name="q" value="{{ filters.q }}" placeholder="Search text">
+    </div>
+  </div>
+  <button type="submit" class="btn btn-primary">Filter</button>
+  <a class="btn" href="/generations">Clear</a>
+</form>
+
+<div style="margin-bottom: 1rem;">
+  <a class="btn" href="/generations/export/text" download>Export text</a>
+  <a class="btn" href="/generations/export/csv" download>Export CSV</a>
+  <a class="btn" href="/generations/export/zip" download>Export ZIP</a>
+</div>
+
+{% if generations %}
+  {% for gen in generations %}
+    <div class="card" id="{{ gen.id }}">
+      <p><strong>Text:</strong> {{ gen.input_text }}</p>
+      <p class="token-help">
+        {% if is_admin %}User: {{ user_map.get(gen.user_id, gen.user_id) }} |{% endif %}
+        {% if gen.voice_id %}Voice: {{ voice_map.get(gen.voice_id, '#' ~ gen.voice_id) }} |{% endif %}
+        Duration: {{ '%.1f'|format((gen.duration_ms or 0)/1000) }}s |
+        {{ gen.created_at.strftime('%Y-%m-%d %H:%M') }}
+      </p>
+      {% if gen.audio_path %}
+        <audio controls src="/generations/{{ gen.id }}/audio"></audio>
+        <div style="margin-top: 0.5rem;">
+          <a class="btn btn-small" href="/generations/{{ gen.id }}/audio" download>Download WAV</a>
+          <form method="post" action="/generations/{{ gen.id }}/delete" class="inline-form" onsubmit="return confirm('Delete this generation?');">
+            <button type="submit" class="btn btn-danger btn-small">Delete</button>
+          </form>
+        </div>
+      {% else %}
+        <p class="token-help">This generation is still running or was interrupted.</p>
+      {% endif %}
+    </div>
+  {% endfor %}
+{% else %}
+  <div class="card">No generations found.</div>
+{% endif %}
+{% endblock %}

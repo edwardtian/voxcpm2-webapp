@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Text-to-Speech</h1>
+
+{% if error %}
+  <div class="error">{{ error }}</div>
+{% endif %}
+
+<div class="card">
+  <form id="ttsForm" method="post" action="/tts" enctype="multipart/form-data">
+
+    <div class="form-group">
+      <label>Generation mode</label>
+      <div class="mode-grid">
+        <label class="mode-option">
+          <input type="radio" name="mode" value="auto" {% if form.mode == 'auto' %}checked{% endif %}>
+          <strong>🤖 Auto</strong>
+          <span class="token-help">Infer the mode from what you provide</span>
+        </label>
+        <label class="mode-option">
+          <input type="radio" name="mode" value="design" {% if form.mode == 'design' %}checked{% endif %}>
+          <strong>🎨 Voice Design</strong>
+          <span class="token-help">Create a new voice from a description only</span>
+        </label>
+        <label class="mode-option">
+          <input type="radio" name="mode" value="controllable" {% if form.mode == 'controllable' %}checked{% endif %}>
+          <strong>🎛️ Controllable Cloning</strong>
+          <span class="token-help">Clone timbre from reference audio, steer the style</span>
+        </label>
+        <label class="mode-option">
+          <input type="radio" name="mode" value="ultimate" {% if form.mode == 'ultimate' %}checked{% endif %}>
+          <strong>🎙️ Ultimate Cloning</strong>
+          <span class="token-help">Reference audio + transcript, reproduces every nuance</span>
+        </label>
+      </div>
+    </div>
+
+    <div class="form-group" id="controlGroup">
+      <label for="control">Control instruction (optional — supports Chinese &amp; English)</label>
+      <textarea id="control" name="control" rows="2" placeholder="e.g. A young woman with a soft, sweet voice / 中年男性，语气沉稳，语速较慢">{{ form.control }}</textarea>
+      <div class="token-help">Disabled in Ultimate Cloning mode. Examples: "Excited and fast-paced", "A calm, deep male narrator", "粤语，中年男性，语气平淡".</div>
+    </div>
+
+    <div class="form-group">
+      <label for="text">Target text — what to speak</label>
+      <textarea id="text" name="text" required placeholder="Type the text you want to hear...">{{ form.text }}</textarea>
+    </div>
+
+    <div class="form-group">
+      <label for="voice_id">Voice</label>
+      <select id="voice_id" name="voice_id">
+        <option value="none" {% if form.voice_id == 'none' %}selected{% endif %}>No saved voice</option>
+        {% for voice in voices %}
+          <option value="{{ voice.id }}" {% if form.voice_id == voice.id|string %}selected{% endif %}>{{ voice.name }}</option>
+        {% endfor %}
+      </select>
+      <div class="token-help">
+        Pick a saved voice, or upload / record reference audio below for one-off cloning.
+        <a href="/voices/new">Save a new voice</a>.
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Reference audio (optional — for cloning)</h3>
+      <div class="record-controls" style="margin-bottom: 0.75rem;">
+        <button type="button" id="recordBtn" class="btn btn-primary">🎤 Start recording</button>
+        <button type="button" id="stopBtn" class="btn" disabled>Stop recording</button>
+        <span id="recordStatus" style="margin-left: 0.5rem; color: var(--muted);"></span>
+      </div>
+      <audio id="recordPreview" controls style="display: none; margin-bottom: 0.75rem;"></audio>
+      <input type="file" id="reference_audio" name="reference_audio" accept="audio/wav,audio/*">
+    </div>
+
+    <div class="form-group" id="transcriptGroup">
+      <label for="transcript">Transcript of the reference audio (required for Ultimate Cloning)</label>
+      <textarea id="transcript" name="transcript" rows="2" placeholder="What is being said in the reference audio? (auto-filled by the transcribe button)">{{ form.transcript }}</textarea>
+      <button type="button" id="transcribeBtn" class="btn btn-small">✨ Auto-transcribe</button>
+      <span id="transcribeStatus" class="token-help"></span>
+    </div>
+
+    <div class="card">
+      <h3>⚙️ Advanced settings</h3>
+      <div class="grid-3">
+        <div class="form-group">
+          <label for="cfg_value">CFG (guidance scale)</label>
+          <input type="number" id="cfg_value" name="cfg_value" step="0.1" min="0" max="10" value="{{ form.cfg_value }}">
+          <div class="token-help">Higher → closer to the prompt / reference; lower → more creative variation</div>
+        </div>
+        <div class="form-group">
+          <label for="inference_timesteps">LocDiT flow-matching steps</label>
+          <input type="number" id="inference_timesteps" name="inference_timesteps" min="1" max="100" value="{{ form.inference_timesteps }}">
+          <div class="token-help">More steps → potentially better quality, slower</div>
+        </div>
+        <div class="form-group">
+          <label for="seed">Seed</label>
+          <input type="number" id="seed" name="seed" value="{{ form.seed }}" placeholder="random">
+          <label class="token-help" style="margin-top: 0.25rem;">
+            <input type="checkbox" name="use_random_seed" value="true" {% if form.use_random_seed %}checked{% endif %}>
+            Random seed every time
+          </label>
+        </div>
+      </div>
+      <div class="grid-3">
+        <div class="form-group">
+          <label>
+            <input type="checkbox" name="normalize" value="true" {% if form.normalize %}checked{% endif %}>
+            Text normalization
+          </label>
+          <div class="token-help">Normalize numbers, dates and abbreviations (wetext)</div>
+        </div>
+        <div class="form-group">
+          <label>
+            <input type="checkbox" name="denoise" value="true" {% if form.denoise %}checked{% endif %}>
+            Reference audio enhancement
+          </label>
+          <div class="token-help">Apply ZipEnhancer denoising to the reference before cloning</div>
+        </div>
+      </div>
+    </div>
+
+    <button type="submit" class="btn btn-primary" id="generateBtn">🔊 Generate speech</button>
+    <span class="token-help" id="generateHint">You will be taken to a live progress page — generation runs in the background queue.</span>
+  </form>
+</div>
+
+<script src="/static/js/recorder.js"></script>
+<script src="/static/js/tts.js"></script>
+{% endblock %}

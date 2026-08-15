@@ -1,0 +1,37 @@
+[build-system]
+requires = ["setuptools>=61", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "voxcpm2-tts-server"
+version = "0.1.0"
+description = "Self-hosted VoxCPM2 TTS server: web UI, OpenAI-compatible API, voice cloning and voice design"
+requires-python = ">=3.10,<3.13"
+dependencies = [
+    "fastapi>=0.115",
+    "uvicorn[standard]>=0.32",
+    "python-multipart>=0.0.17",
+    "jinja2>=3.1",
+    "pydantic-settings>=2.6",
+    "sqlalchemy>=2.0",
+    "bcrypt>=4.2",
+    "requests>=2.32",
+    "itsdangerous>=2.0",
+    "numpy>=1.26",
+    "soundfile>=0.12",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.3", "httpx>=0.27"]
+inference = [
+    "voxcpm>=2.0",
+    "funasr>=1.1",
+]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["voxcpm_tts_server*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

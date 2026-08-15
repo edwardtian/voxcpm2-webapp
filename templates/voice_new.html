@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Clone a voice</h1>
+
+{% if error %}
+  <div class="error">{{ error }}</div>
+{% endif %}
+
+<div class="card">
+  <form id="cloneForm" method="post" action="/voices/new" enctype="multipart/form-data">
+    <div class="form-group">
+      <label for="name">Voice name</label>
+      <input type="text" id="name" name="name" required>
+    </div>
+    <div class="form-group">
+      <label for="description">Description</label>
+      <input type="text" id="description" name="description">
+    </div>
+    <div class="form-group">
+      <label for="transcript">Reference transcript</label>
+      <textarea id="transcript" name="transcript" placeholder="What is being said in the reference audio?"></textarea>
+      <div class="token-help">Providing a transcript enables Ultimate Cloning and improves fidelity.</div>
+      <button type="button" id="transcribeBtn" class="btn btn-small">✨ Auto-transcribe</button>
+      <span id="transcribeStatus" class="token-help"></span>
+    </div>
+
+    <div class="form-group">
+      <label>Reference audio</label>
+      <p class="token-help">Either upload a WAV file or record directly from your microphone.</p>
+
+      <div class="record-controls" style="margin-bottom: 0.75rem;">
+        <button type="button" id="recordBtn" class="btn btn-primary">🎤 Start recording</button>
+        <button type="button" id="stopBtn" class="btn" disabled>Stop recording</button>
+        <span id="recordStatus" style="margin-left: 0.5rem; color: var(--muted);"></span>
+      </div>
+
+      <audio id="recordPreview" controls style="display: none; margin-bottom: 0.75rem;"></audio>
+
+      <input type="file" id="audio" name="audio" accept="audio/wav,audio/*">
+    </div>
+
+    <button type="submit" class="btn btn-primary">Save voice</button>
+  </form>
+</div>
+
+<script src="/static/js/recorder.js"></script>
+<script src="/static/js/transcribe.js"></script>
+{% endblock %}
